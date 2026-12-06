@@ -1,0 +1,148 @@
+#!/usr/bin/env bash
+# sigmaos-archive-manager — archive create/extract/list for SigmaOS.
+# file-roller/engrana-style CLI over tar, zip, and 7z. Auto-detects format
+# on extract; picks a sensible format on create.
+#
+# Commands:
+#   sigmaos-archive-manager create OUT IN…     Create archive (auto format)
+#   sigmaos-archive-manager extract FILE [DIR] Extract archive
+#   sigmaos-archive-manager list FILE          List archive contents
+#   -h, --help                                 Show this help
+#
+# Formats: .tar .tar.gz .tgz .tar.bz2 .tar.xz .tar.zst .zip .7z
+# Create format is chosen by OUT extension; extract format by
+# extension first, then magic bytes.
+#
+# Exit code: 0 ok, 1 usage/tool error, 2 missing tool.
+
+set -u
+
+PROG="sigmaos-archive-manager"
+
+usage() {
+    cat <<EOF
+Usage: $PROG <command> [args]
+
+  create OUT IN…        Create archive; format from OUT extension
+                        (.tar .tar.gz .tgz .tar.bz2 .tar.xz .tar.zst .zip .7z)
+  extract FILE [DIR]    Extract FILE into DIR (default: cwd)
+  list FILE              List archive contents
+  -h, --help             Show this help
+EOF
+}
+
+have() { command -v "$1" >/dev/null 2>&1; }
+need_tool() { have "$1" || { echo "$PROG: '$1' not installed — needed for $2" >&2; return 2; }; }
+
+# Format from a filename's extension (longest match first).
+kind_from_name() {
+    case "$1" in
+        *.tar.zst)  echo tarzst ;;
+        *.tar.xz)   echo tarxz ;;
+        *.tar.bz2)  echo tarbz2 ;;
+        *.tar.gz|*.tgz) echo targz ;;
+        *.tar)      echo tar ;;
+        *.zip)      echo zip ;;
+        *.7z)       echo sevenzip ;;
+        *.gz)       echo gzip ;;
+        *.bz2)      echo bzip2 ;;
+        *.xz)       echo xz ;;
+        *.zst)      echo zstd ;;
+        *) return 1 ;;
+    esac
+}
+
+# Format from magic bytes / tar ustar marker.
+kind_from_magic() {
+    local f="$1" magic marker
+    magic=$(head -c 4 "$f" 2>/dev/null | od -An -tx1 | tr -d ' \n')
+    case "$magic" in
+        504b0304|504b0506|504b0708) echo zip; return ;;
+        377abcaf271c) echo sevenzip; return ;;
+        1f8b) echo targz; return ;;
+        425a68)  echo tarbz2; return ;;
+        fd377a585a00) echo tarxz; return ;;
+        28b52ffd) echo tarzst; return ;;
+    esac
+    marker=$(dd if="$f" bs=1 skip=257 count=5 2>/dev/null)
+    [[ "$marker" == "ustar" ]] && echo tar
+}
+
+archive_kind() { # $1=file -> kind or nothing
+    kind_from_name "$1" && return
+    kind_from_magic "$1"
+}
+
+do_create() {
+    local out="${1:-}"
+    [[ -z "$out" ]] && { echo "Usage: $PROG create OUT IN…" >&2; return 1; }
+    shift
+    [[ $# -eq 0 ]] && { echo "Usage: $PROG create OUT IN…" >&2; return 1; }
+    local kind
+    kind=$(kind_from_name "$out") || {
+        echo "$PROG: cannot determine format for '$out' — use a known extension" >&2
+        return 1
+    }
+    case "$kind" in
+        tar)      need_tool tar tar || return; tar -cf "$out" "$@" ;;
+        targz)    need_tool tar gzip || return; tar -czf "$out" "$@" ;;
+        tarbz2)   need_tool tar bzip2 || return; tar -cjf "$out" "$@" ;;
+        tarxz)    need_tool tar xz || return; tar -cJf "$out" "$@" ;;
+        tarzst)   need_tool tar zstd || return; tar --zstd -cf "$out" "$@" ;;
+        zip)
+            need_tool zip zip || return
+            # zip wants to run inside the parent dir for clean paths.
+            ( cd "$(dirname -- "$1")" && zip -qr "$out" "$(basename -- "$@")" ) ;;
+        sevenzip) need_tool 7z 7z || return; 7z a -t7z "$out" "$@" >/dev/null ;;
+        gzip|bzip2|xz|zstd)
+            echo "$PROG: single-stream compression — use a tar.* format for directories" >&2
+            return 1 ;;
+    esac && echo "Created $out"
+}
+
+do_extract() {
+    local f="${1:-}" dir="${2:-.}"
+    [[ -z "$f" ]] && { echo "Usage: $PROG extract FILE [DIR]" >&2; return 1; }
+    [[ -f "$f" ]] || { echo "$PROG: no such file: $f" >&2; return 1; }
+    local kind
+    kind=$(archive_kind "$f") || { echo "$PROG: unrecognized archive format: $f" >&2; return 1; }
+    mkdir -p "$dir" || return 1
+    case "$kind" in
+        tar|targz|tarbz2|tarxz|tarzst)
+            need_tool tar tar || return
+            tar -xf "$f" -C "$dir" ;;
+        gzip)   need_tool gzip gzip || return;    gunzip -c "$f" > "$dir/$(basename "$f" .gz)" ;;
+        bzip2)  need_tool bunzip2 bzip2 || return; bunzip2 -c "$f" > "$dir/$(basename "$f" .bz2)" ;;
+        xz)     need_tool xz xz || return;          xz -dc "$f" > "$dir/$(basename "$f" .xz)" ;;
+        zstd)   need_tool zstd zstd || return;     zstd -dc "$f" > "$dir/$(basename "$f" .zst)" ;;
+        zip)    need_tool unzip zip || return;     unzip -q "$f" -d "$dir" ;;
+        sevenzip) need_tool 7z 7z || return;       7z x -y "-o$dir" "$f" >/dev/null ;;
+    esac && echo "Extracted $f -> $dir"
+}
+
+do_list() {
+    local f="${1:-}"
+    [[ -z "$f" ]] && { echo "Usage: $PROG list FILE" >&2; return 1; }
+    [[ -f "$f" ]] || { echo "$PROG: no such file: $f" >&2; return 1; }
+    local kind
+    kind=$(archive_kind "$f") || { echo "$PROG: unrecognized archive format: $f" >&2; return 1; }
+    case "$kind" in
+        tar|targz|tarbz2|tarxz|tarzst)
+            need_tool tar tar || return; tar -tf "$f" ;;
+        zip)    need_tool unzip zip || return; unzip -l "$f" ;;
+        sevenzip) need_tool 7z 7z || return; 7z l "$f" ;;
+        gzip)   need_tool gzip gzip || return; gzip -l "$f" ;;
+        bzip2)  need_tool bzip2 bzip2 || return; bzip2 -l "$f" ;;
+        xz)     need_tool xz xz || return; xz -l "$f" ;;
+        zstd)   need_tool zstd zstd || return; zstd -l "$f" ;;
+    esac
+}
+
+case "${1:-}" in
+    create|pack) shift; do_create "$@" ;;
+    extract|x)   shift; do_extract "$@" ;;
+    list|l)      shift; do_list "$@" ;;
+    -h|--help|help) usage; exit 0 ;;
+    "") usage; exit 1 ;;
+    *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
+esac

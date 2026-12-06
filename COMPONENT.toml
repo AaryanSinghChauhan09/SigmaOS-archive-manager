@@ -1,0 +1,26 @@
+# ---
+# schema: .sigmaos-component JSON schema
+# ---
+
+[component]
+name = "sigmaos-archive-manager"
+kind = "system_tool"
+version = "0.1.0"
+format = "bash"
+id = "sigmaos-archive-manager"
+license = "GPL-3.0-or-later"
+description = "Archive create/extract/list — tar/tar.gz/tgz/tar.bz2/tar.xz/tar.zst/zip/7z with format auto-detection (file-roller-style CLI)."
+
+[component.metadata]
+category = "sigmaos"
+branch = "main"
+docs = "github-wiki"
+
+[contract]
+provides = ["archive_management"]
+depends_on = []
+
+[maturity]
+status = "Stable"
+test_evidence = "bash -n clean; tar.zst+zip create/extract/list roundtrip verified"
+next_milestone = ""
