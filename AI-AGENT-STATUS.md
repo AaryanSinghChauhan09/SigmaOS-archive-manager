@@ -11,8 +11,8 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Implementation:** Shell tool(s): sigmaos-archive-manager
 - **Language:** shell · **Maturity:** Stable
 - **Tests:** no `tests/` dir · **CI workflows:** 1
-- **Last commit:** ci: add least-privilege permissions, concurrency, timeout (2 days ago)
-- **Working tree:** 1 uncommitted change(s)
+- **Last commit:** docs: add STATUS.md with status, connections, AI rules, and roadmap (26 minutes ago)
+- **Working tree:** clean
 
 ## Connection status
 
