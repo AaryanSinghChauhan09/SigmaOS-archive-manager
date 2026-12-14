@@ -10,8 +10,8 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Description:** Archive create/extract/list — tar/tar.gz/tgz/tar.bz2/tar.xz/tar.zst/zip/7z with format auto-detection (file-roller-style CLI).
 - **Implementation:** Shell tool(s): sigmaos-archive-manager
 - **Language:** shell · **Maturity:** Stable
-- **Tests:** no `tests/` dir · **CI workflows:** 1
-- **Last commit:** docs: add STATUS.md with status, connections, AI rules, and roadmap (2026-12-08)
+- **Tests:** `tests/` present · **CI workflows:** 1
+- **Last commit:** test: add smoke tests (syntax, help output, unknown-command rejection) (2026-12-14)
 - **Working tree:** clean
 
 ## Connection status
