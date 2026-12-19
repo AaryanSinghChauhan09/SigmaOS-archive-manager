@@ -1,6 +1,6 @@
 ---
 name: sigmaos-archive-manager-maintenance
-description: Maintain SigmaOS-archive-manager (sigmaos): Archive create/extract/list — tar/tar.gz/tgz/tar.bz2/tar.xz/tar.zst/zip/7z with format auto-detection (file-roller-style CLI).
+description: "Maintain SigmaOS-archive-manager (sigmaos): Archive create/extract/list — tar/tar.gz/tgz/tar.bz2/tar.xz/tar.zst/zip/7z with format auto-detection (file-roller-style CLI)."
 ---
 
 # SigmaOS-archive-manager Maintenance & Parity Skill
