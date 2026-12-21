@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-archive-manager
 - **Description:** Archive create/extract/list — tar/tar.gz/tgz/tar.bz2/tar.xz/tar.zst/zip/7z with format auto-detection (file-roller-style CLI).
-- **Implementation:** shell tool(s): `sigmaos-archive-manager`
+- **Implementation:** 2 shell script(s), ~112 LOC + shell tool(s): `sigmaos-archive-manager`
 - **Language:** shell · **Maturity:** Stable
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** docs: fix build/test gates in wiki staging and agent rules (2026-12-21)
+- **Last commit:** docs(readme): regenerate — Quick start + What's next sections (2026-12-21)
 - **Working tree:** clean
 
 ## Connection status
