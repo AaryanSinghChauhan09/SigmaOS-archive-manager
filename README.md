@@ -26,6 +26,17 @@ Exit code: 0 ok, 1 usage/tool error, 2 missing tool.
 
 bash -n clean; tar.zst+zip create/extract/list roundtrip verified
 
+## Quick start
+
+```sh
+./sigmaos-archive-manager --help
+```
+
+## What's next
+
+- Regression-watch: keep parity audits green, respond to fleet issues, and document behavior changes in `wiki/`.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
 ## Build & Test
 
 ```sh
