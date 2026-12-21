@@ -1,6 +1,7 @@
 # Changelog
 
-## [0.1.0] - 2026-12-06
+## Unreleased
 
 ### Added
-- Initial SigmaOS archive-manager component
+
+- initial archive-manager component (2026-12-06, `a1f1ffe`)
