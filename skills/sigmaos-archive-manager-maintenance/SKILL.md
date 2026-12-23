@@ -20,7 +20,7 @@ Use this skill whenever modifying `SigmaOS-archive-manager` code, tests, manifes
 | **Language** | rust |
 | **License** | GPL-3.0-or-later |
 | **Tier** | Tier 2 |
-| **Provides** | "sigmaarchivemanager" |
+| **Provides** | "archive_management" |
 | **Depends on** | None declared |
 
 ## 2. Current Status
