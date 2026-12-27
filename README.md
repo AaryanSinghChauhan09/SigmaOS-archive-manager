@@ -2,7 +2,7 @@
 
 - **Description:** Archive create/extract/list — tar/tar.gz/tgz/tar.bz2/tar.xz/tar.zst/zip/7z with format auto-detection (file-roller-style CLI).
 - **Kind:** system_tool
-- **Language:** Shell · **Maturity:** Stable
+- **Language:** shell · **Maturity:** Stable
 - **Implementation:** shell tool(s): `sigmaos-archive-manager`
 - **Tests:** `tests/` present
 - **Provides:** `archive_management`
