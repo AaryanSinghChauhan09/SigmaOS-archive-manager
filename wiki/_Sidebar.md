@@ -2,6 +2,7 @@
 
 - [Home](Home.md)
 - [archive-manager_Wiki](archive-manager_Wiki.md) — SigmaOS-archive-manager Component Wiki
+- [Development-Plan](Development-Plan.md) — SigmaOS-archive-manager — Development Plan
 
 ## Fleet
 
